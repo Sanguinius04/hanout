@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      name="description"
+      content="Hanout is a fast order inbox and product catalog for local stores selling on WhatsApp and Instagram."
+    />
+    <title>Orders · Hanout</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#orders" data-view-link="orders" aria-label="Hanout dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9.5 5.4 4h13.2L20 9.5" />
+              <path d="M4 9.5a2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.2 0 2.7 2.7 0 0 0 5.4 0" />
+              <path d="M5.2 12v7.5h13.6V12" />
+              <path d="M9.7 19.5v-4.3h4.6v4.3" />
+            </svg>
+          </span>
+          <span class="brand-name">hanout<span class="brand-dot">.</span></span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <a class="nav-link" href="#orders" data-view-link="orders" aria-current="page">
+            Orders
+            <span class="nav-count" id="nav-order-count" hidden>0</span>
+          </a>
+          <a class="nav-link" href="#catalog" data-view-link="catalog">Catalog</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span class="live-pill" id="live-pill" data-state="connecting" role="status">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="live-label">Connecting</span>
+          </span>
+          <span class="owner-badge" aria-hidden="true" title="Store owner">H</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell main-content" id="main">
+      <noscript>
+        <div class="banner">
+          <p><strong>JavaScript is required.</strong> Enable it to load your orders and catalog.</p>
+        </div>
+      </noscript>
+
+      <div class="banner" id="load-error" role="alert" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <p><strong>Couldn’t load your data.</strong> Check the server, then try again.</p>
+        <button class="btn btn-secondary btn-sm" id="retry-btn" type="button">Retry</button>
+      </div>
+
+      <!-- Orders ------------------------------------------------------------>
+      <section class="view" id="view-orders" aria-labelledby="orders-title">
+        <div class="page-head">
+          <div class="page-head-copy">
+            <p class="eyebrow">Order inbox</p>
+            <h1 class="page-title" id="orders-title" tabindex="-1">Orders</h1>
+            <p class="page-sub">
+              Every order captured by your WhatsApp and Instagram bot, in one place.
+            </p>
+          </div>
+          <p class="today-label" id="today-label"></p>
+        </div>
+
+        <div class="metrics" aria-label="Order overview">
+          <article class="metric">
+            <div class="metric-top">
+              <span class="metric-icon metric-icon-amber" aria-hidden="true">
+                <svg class="icon"><use href="#i-clock"></use></svg>
+              </span>
+              <p class="metric-label">Pending</p>
+            </div>
+            <p class="metric-value" id="stat-pending">—</p>
+            <p class="metric-help">Awaiting confirmation</p>
+          </article>
+
+          <article class="metric">
+            <div class="metric-top">
+              <span class="metric-icon metric-icon-brand" aria-hidden="true">
+                <svg class="icon"><use href="#i-wallet"></use></svg>
+              </span>
+              <p class="metric-label">Revenue</p>
+            </div>
+            <p class="metric-value" id="stat-revenue">—</p>
+            <p class="metric-help">Confirmed &amp; shipped</p>
+          </article>
+
+          <article class="metric">
+            <div class="metric-top">
+              <span class="metric-icon metric-icon-blue" aria-hidden="true">
+                <svg class="icon"><use href="#i-inbox"></use></svg>
+              </span>
+              <p class="metric-label">Orders today</p>
+            </div>
+            <p class="metric-value" id="stat-today">—</p>
+            <p class="metric-help">Since midnight</p>
+          </article>
+        </div>
+
+        <section class="panel orders-panel" aria-labelledby="orders-panel-title">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="orders-panel-title">All orders</h2>
+              <p class="panel-sub" id="orders-summary">Loading orders…</p>
+            </div>
+
+            <label class="search">
+              <span class="sr-only">Search orders</span>
+              <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input
+                class="search-input"
+                id="order-search"
+                type="search"
+                placeholder="Search orders"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            </label>
+          </div>
+
+          <div class="filters" role="group" aria-label="Filter orders by status">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+              All <span class="filter-count" data-count="all">0</span>
+            </button>
+            <button class="filter-btn" type="button" data-filter="pending" aria-pressed="false">
+              Pending <span class="filter-count" data-count="pending">0</span>
+            </button>
+            <button class="filter-btn" type="button" data-filter="confirmed" aria-pressed="false">
+              Confirmed <span class="filter-count" data-count="confirmed">0</span>
+            </button>
+            <button class="filter-btn" type="button" data-filter="shipped" aria-pressed="false">
+              Shipped <span class="filter-count" data-count="shipped">0</span>
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table orders-table" id="orders-table" aria-busy="true">
+              <caption class="sr-only">Orders captured by your automation</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Phone</th>
+                  <th scope="col">Wilaya</th>
+                  <th scope="col">Product</th>
+                  <th scope="col" class="cell-right">Total</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body">
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton skeleton-line w-28"></span><span class="skeleton skeleton-line skeleton-line-sm w-20"></span></span></div></td>
+                  <td><span class="skeleton skeleton-line w-24"></span></td>
+                  <td><span class="skeleton skeleton-line w-20"></span></td>
+                  <td><span class="skeleton skeleton-line w-32"></span></td>
+                  <td><span class="skeleton skeleton-line w-16 ml-auto"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                </tr>
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton skeleton-line w-32"></span><span class="skeleton skeleton-line skeleton-line-sm w-24"></span></span></div></td>
+                  <td><span class="skeleton skeleton-line w-28"></span></td>
+                  <td><span class="skeleton skeleton-line w-24"></span></td>
+                  <td><span class="skeleton skeleton-line w-28"></span></td>
+                  <td><span class="skeleton skeleton-line w-20 ml-auto"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                </tr>
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton skeleton-line w-24"></span><span class="skeleton skeleton-line skeleton-line-sm w-24"></span></span></div></td>
+                  <td><span class="skeleton skeleton-line w-24"></span></td>
+                  <td><span class="skeleton skeleton-line w-16"></span></td>
+                  <td><span class="skeleton skeleton-line w-36"></span></td>
+                  <td><span class="skeleton skeleton-line w-16 ml-auto"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                </tr>
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton skeleton-line w-28"></span><span class="skeleton skeleton-line skeleton-line-sm w-20"></span></span></div></td>
+                  <td><span class="skeleton skeleton-line w-28"></span></td>
+                  <td><span class="skeleton skeleton-line w-20"></span></td>
+                  <td><span class="skeleton skeleton-line w-32"></span></td>
+                  <td><span class="skeleton skeleton-line w-20 ml-auto"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="empty-state" id="orders-empty" hidden>
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 8h14l-1 11H6L5 8Z" />
+                  <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" />
+                  <path d="M9.5 12.5h5" />
+                </svg>
+              </span>
+              <h3 class="empty-title" id="orders-empty-title">No orders yet</h3>
+              <p class="empty-text" id="orders-empty-text">
+                Orders captured by your WhatsApp and Instagram bot will appear here in real time.
+              </p>
+              <button class="btn btn-secondary btn-sm" id="clear-filters" type="button" hidden>
+                Clear filters
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <p class="footer-note">
+          <span class="footer-live-dot" aria-hidden="true"></span>
+          New orders appear automatically — no refresh needed.
+        </p>
+      </section>
+
+      <!-- Catalog ----------------------------------------------------------->
+      <section class="view" id="view-catalog" aria-labelledby="catalog-title" hidden>
+        <div class="page-head">
+          <div class="page-head-copy">
+            <p class="eyebrow">Product catalog</p>
+            <h1 class="page-title" id="catalog-title" tabindex="-1">Catalog</h1>
+            <p class="page-sub">
+              Keep names and prices current so every new order is priced correctly.
+            </p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" id="add-product-btn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              New product
+            </button>
+          </div>
+        </div>
+
+        <section class="panel" aria-labelledby="products-panel-title">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="products-panel-title">Products</h2>
+              <p class="panel-sub" id="products-summary">Loading catalog…</p>
+            </div>
+
+            <label class="search">
+              <span class="sr-only">Search products</span>
+              <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input
+                class="search-input"
+                id="product-search"
+                type="search"
+                placeholder="Search products"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table products-table" id="products-table" aria-busy="true">
+              <caption class="sr-only">Active products and prices</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Availability</th>
+                  <th scope="col">Updated</th>
+                  <th scope="col" class="cell-actions"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="products-body">
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-square"></span><span class="skeleton skeleton-line w-36"></span></div></td>
+                  <td><span class="skeleton skeleton-line w-20"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                  <td><span class="skeleton skeleton-line w-16"></span></td>
+                  <td><span class="skeleton skeleton-line w-14 ml-auto"></span></td>
+                </tr>
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-square"></span><span class="skeleton skeleton-line w-28"></span></div></td>
+                  <td><span class="skeleton skeleton-line w-16"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                  <td><span class="skeleton skeleton-line w-20"></span></td>
+                  <td><span class="skeleton skeleton-line w-14 ml-auto"></span></td>
+                </tr>
+                <tr class="skeleton-row" aria-hidden="true">
+                  <td><div class="skeleton-customer"><span class="skeleton skeleton-square"></span><span class="skeleton skeleton-line w-40"></span></div></td>
+                  <td><span class="skeleton skeleton-line w-24"></span></td>
+                  <td><span class="skeleton skeleton-pill"></span></td>
+                  <td><span class="skeleton skeleton-line w-16"></span></td>
+                  <td><span class="skeleton skeleton-line w-14 ml-auto"></span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="empty-state" id="products-empty" hidden>
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+                  <path d="m4.3 7.7 7.7 4.4 7.7-4.4" />
+                  <path d="M12 12.1V21" />
+                </svg>
+              </span>
+              <h3 class="empty-title" id="products-empty-title">Your catalog is empty</h3>
+              <p class="empty-text" id="products-empty-text">
+                Add your products and prices so incoming orders can be matched automatically.
+              </p>
+              <button class="btn btn-secondary btn-sm" id="empty-add-product-btn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                Add your first product
+              </button>
+              <button class="btn btn-secondary btn-sm" id="clear-product-search" type="button" hidden>
+                Clear search
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer-inner">
+        <p class="site-footer-brand">hanout<span>.</span></p>
+        <p class="site-footer-copy">Orders from WhatsApp &amp; Instagram, in one calm place.</p>
+        <p class="site-footer-version">v0.1 · MVP</p>
+      </div>
+    </footer>
+
+    <!-- Add / edit product ------------------------------------------------->
+    <dialog class="dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+      <form class="dialog-body" id="product-form" novalidate>
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Catalog</p>
+            <h2 class="dialog-title" id="product-dialog-title">New product</h2>
+          </div>
+          <button class="icon-btn" type="button" data-close-dialog aria-label="Close dialog">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+        <p class="dialog-sub" id="product-dialog-sub">
+          Add a product so orders can be priced automatically.
+        </p>
+
+        <div class="form-error" id="product-form-error" role="alert" hidden></div>
+
+        <label class="form-field">
+          <span class="form-label">Product name</span>
+          <input
+            class="input"
+            id="product-name"
+            name="name"
+            type="text"
+            maxlength="100"
+            autocomplete="off"
+            required
+          />
+        </label>
+
+        <label class="form-field">
+          <span class="form-label">Price</span>
+          <span class="money-input">
+            <input
+              class="input"
+              id="product-price"
+              name="price"
+              type="text"
+              inputmode="numeric"
+              placeholder="4 500"
+              autocomplete="off"
+              required
+            />
+            <span class="money-suffix">DA</span>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <span class="toggle-copy">
+            <span class="form-label">Available for orders</span>
+            <span class="form-hint">Inactive products stay in the catalog, marked as hidden.</span>
+          </span>
+          <input class="switch" id="product-active" name="active" type="checkbox" checked />
+        </label>
+
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button>
+          <button class="btn btn-primary" id="product-submit" type="submit">Save product</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete confirmation ------------------------------------------------>
+    <dialog class="dialog dialog-sm" id="confirm-dialog" aria-labelledby="confirm-title">
+      <div class="dialog-body">
+        <h2 class="dialog-title" id="confirm-title">Delete product?</h2>
+        <p class="dialog-sub" id="confirm-text">
+          This removes the product from your catalog. Past orders are not affected.
+        </p>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" type="button" data-close-dialog>Cancel</button>
+          <button class="btn btn-danger" id="confirm-delete-btn" type="button">Delete product</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Row templates ------------------------------------------------------>
+    <template id="order-row-template">
+      <tr class="order-row">
+        <td data-label="Customer">
+          <div class="customer-cell">
+            <span class="avatar" data-avatar aria-hidden="true"></span>
+            <span class="customer-info">
+              <span class="customer-name" data-name></span>
+              <span class="customer-meta">
+                <span class="source" data-source>
+                  <span class="source-dot" aria-hidden="true"></span>
+                  <span data-source-label></span>
+                </span>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <time class="time" data-time></time>
+              </span>
+            </span>
+          </div>
+        </td>
+        <td data-label="Phone">
+          <a class="phone-link" data-phone target="_blank" rel="noopener noreferrer"></a>
+        </td>
+        <td data-label="Wilaya"><span class="wilaya" data-wilaya></span></td>
+        <td data-label="Product">
+          <span class="product-cell">
+            <span class="product-name" data-product></span>
+            <span class="product-qty" data-qty hidden></span>
+          </span>
+        </td>
+        <td data-label="Total" class="cell-right"><span class="money" data-total></span></td>
+        <td data-label="Status">
+          <span class="status-field">
+            <select class="status-select" data-status aria-label="Order status">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="shipped">Shipped</option>
+            </select>
+            <svg class="status-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </span>
+        </td>
+      </tr>
+    </template>
+
+    <template id="product-row-template">
+      <tr class="product-row">
+        <td data-label="Product">
+          <div class="product-identity">
+            <span class="product-thumb" data-thumb aria-hidden="true"></span>
+            <span class="product-name" data-name></span>
+          </div>
+        </td>
+        <td data-label="Price"><span class="money" data-price></span></td>
+        <td data-label="Availability">
+          <label class="availability">
+            <input class="switch" type="checkbox" data-active />
+            <span class="product-state" data-state></span>
+          </label>
+        </td>
+        <td data-label="Updated"><time class="time" data-time></time></td>
+        <td class="cell-actions">
+          <div class="row-actions">
+            <button class="icon-btn" type="button" data-action="edit" aria-label="Edit product">
+              <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+            </button>
+            <button class="icon-btn icon-btn-danger" type="button" data-action="delete" aria-label="Delete product">
+              <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </template>
+
+    <!-- Inline icon sprite: no network requests, no icon font --------------->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4 4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 7.5h15v11h-15z" />
+        <path d="M4.5 9.5h15" />
+        <path d="M15.5 13.5h2" />
+        <path d="M4.5 7.5V6a1 1 0 0 1 1-1h11" />
+      </symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 13.5 7 5h10l2.5 8.5" />
+        <path d="M4.5 13.5h4l1 2.5h5l1-2.5h4v5h-15z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m14.5 5.5 4 4L9 19H5v-4L14.5 5.5Z" />
+        <path d="m12.5 7.5 4 4" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5.5 7h13" />
+        <path d="M9 7V4.8h6V7" />
+        <path d="m7 7 .8 12h8.4L17 7" />
+        <path d="M10.5 11v4.5M13.5 11v4.5" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 10 5 5 5-5" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4 3.5 20h17L12 4Z" />
+        <path d="M12 9.5v4.5M12 17h.01" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </symbol>
+    </svg>
+  </body>
+</html>
