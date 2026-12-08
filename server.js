@@ -22,7 +22,7 @@ async function main() {
     console.warn('[warn] public/styles.css is missing. Run `npm run build:css`.');
   }
 
-  const server = app.listen(config.port, config.host);
+  const server = app.listen(config.port, '0.0.0.0');
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);
